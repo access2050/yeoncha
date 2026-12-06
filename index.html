@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#12141A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>연차관리</title>
+<style>
+:root{
+  --bg:#F0F1F7;--card:#fff;--tx:#1A1D29;--sub:#6B7183;--ac:#4F67F0;--acs:#E3E7FD;
+  --am:#C77D1E;--ams:#FDF3E3;--gr:#1F9D63;--rd:#D9534F;--rds:#FBE7E6;--grs:#DDF3E8;--tr:#E4E6EE;--bd:#E4E6EE;--bar:#C9D0F7;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#12141A;--card:#1C1F27;--tx:#E6E8EE;--sub:#8B91A1;--ac:#7B8BFF;--acs:#2A3050;
+    --am:#E0A25A;--ams:#382B19;--gr:#4CC38A;--rd:#F0706B;--rds:#3A2326;--grs:#1D3328;--tr:#2A2E39;--bd:#262A34;--bar:#323A6B;color-scheme:dark
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12141A;--card:#1C1F27;--tx:#E6E8EE;--sub:#8B91A1;--ac:#7B8BFF;--acs:#2A3050;
+  --am:#E0A25A;--ams:#382B19;--gr:#4CC38A;--rd:#F0706B;--rds:#3A2326;--grs:#1D3328;--tr:#2A2E39;--bd:#262A34;--bar:#323A6B;color-scheme:dark
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:"Pretendard","Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif}
+body{max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:96px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 20px 14px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:10}
+.hd-l{display:flex;align-items:center;gap:10px}
+h1{font-size:24px;margin:0;font-weight:700;letter-spacing:-.02em}
+.ysel{background:var(--acs);color:var(--ac);border:0;border-radius:12px;padding:6px 10px;font-size:15px;font-weight:700;cursor:pointer}
+.ysel option{background:var(--card);color:var(--tx)}
+.ic{width:36px;height:36px;border-radius:50%;font-size:18px;color:var(--sub);display:inline-grid;place-items:center;position:relative}
+.ic:active{background:var(--tr)}
+.ic.dot::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--am)}
+
+main{padding:14px 16px}
+.alert{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ams);border:1px solid rgba(199,125,30,.32);border-radius:16px;padding:12px 14px;margin-bottom:10px;font-size:13.5px}
+.alert-tx{line-height:1.4}
+.alert-tx b{display:block;color:var(--am);font-size:14px;margin-bottom:2px}
+.alert-tx span{color:var(--tx);opacity:.9}
+.alert-btn{flex:none;padding:8px 12px;border-radius:10px;background:var(--am);color:#fff;font-weight:700;font-size:13px;white-space:nowrap}
+
+.card{background:var(--card);border-radius:22px;padding:18px 20px;margin-bottom:10px;border:1px solid var(--bd)}
+.sum .r{display:flex;justify-content:space-between;align-items:center;color:var(--sub);font-size:14px}
+.sum .big-row{display:flex;align-items:baseline;justify-content:space-between;margin:8px 0 4px}
+.sum .big{font-size:38px;font-weight:700;letter-spacing:-.02em;color:var(--ac)}
+.sum .big small{font-size:16px;font-weight:600;margin-left:2px;color:var(--tx)}
+.sum .un{color:var(--sub);font-size:14px;font-weight:500}
+.sum .un b{color:var(--tx)}
+.bar{height:8px;border-radius:4px;background:var(--tr);margin-top:14px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac);border-radius:4px;transition:width .3s}
+
+.bk-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--bd);font-size:12.5px;color:var(--sub)}
+.bk-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.bk-pill.dirty{background:var(--ams);color:var(--am)}
+.bk-pill.clean{background:var(--grs);color:var(--gr)}
+
+.sec{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub);margin:16px 4px 8px}
+.it{display:flex;align-items:center;gap:12px;padding:14px 14px 14px 16px}
+.day-box{flex:none;width:44px;height:44px;border-radius:14px;background:var(--acs);color:var(--ac);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;line-height:1.1}
+.day-box.half{background:var(--grs);color:var(--gr)}
+.day-box span{font-size:15px}
+.day-box small{font-size:10px;opacity:.85;margin-top:2px}
+.nm{flex:1;min-width:0}
+.nm b{display:block;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub2{display:flex;align-items:center;gap:8px;margin-top:5px}
+.memo{font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{display:inline-block;padding:2px 8px;border-radius:8px;font-size:12px;font-weight:600;background:var(--acs);color:var(--ac);flex:none}
+.badge.half{background:var(--grs);color:var(--gr)}
+.mn{width:30px;height:40px;color:var(--sub);font-size:18px;flex:none}
+
+.empty{text-align:center;color:var(--sub);padding:44px 16px;line-height:1.6;font-size:15px}
+.fab{position:fixed;right:max(20px,calc(50% - 240px));bottom:calc(84px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;background:var(--ac);color:#fff;font-size:30px;box-shadow:0 6px 18px rgba(0,0,0,.3);display:grid;place-items:center;z-index:15}
+.fab:active{transform:scale(.96)}
+
+nav{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;display:flex;background:var(--card);border-top:1px solid var(--bd);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));z-index:10}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--sub);font-weight:500}
+nav button span{padding:4px 20px;border-radius:16px;font-size:17px}
+nav button.on{color:var(--tx);font-weight:600}
+nav button.on span{background:var(--acs);color:var(--ac)}
+
+.chart{display:flex;align-items:flex-end;gap:6px;height:130px;padding-top:20px}
+.chart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--sub)}
+.chart i{display:block;width:100%;border-radius:5px 5px 0 0;background:var(--bar);margin:3px 0;min-height:2px}
+.chart div.cur i{background:var(--ac)}
+.chart small{font-size:10px;color:var(--tx);font-weight:600}
+
+.set-row{display:flex;gap:8px;margin-top:8px}
+.set-row input{flex:1}
+.set-row button{padding:0 18px;border-radius:12px;background:var(--ac);color:#fff;font-weight:600;font-size:15px;white-space:nowrap}
+
+.info-box{font-size:13.5px;line-height:1.65;color:var(--tx);white-space:pre-line}
+.info-title{font-size:15px;font-weight:700;margin-bottom:8px;color:var(--ac)}
+
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:30}
+.sheet.on{display:flex}
+.pane{width:100%;max-width:520px;background:var(--card);border-radius:24px 24px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow-y:auto}
+.pane h2{margin:0 0 14px;font-size:19px;font-weight:700}
+label{display:block;font-size:13px;color:var(--sub);margin:12px 0 6px;font-weight:500}
+input,select{width:100%;font:inherit;font-size:16px;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px 14px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.type-pills{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.pill{padding:11px 8px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);font-size:14px;font-weight:600;color:var(--sub);text-align:center}
+.pill.on{background:var(--acs);border-color:var(--ac);color:var(--ac)}
+
+.row{display:flex;gap:10px;margin-top:20px}
+.row button{flex:1;padding:14px;border-radius:14px;font-size:16px;font-weight:600;background:var(--tr)}
+.row .pri{background:var(--ac);color:#fff}
+.row .del{background:var(--rds);color:var(--rd)}
+.dm h3{font-size:15px;margin:16px 0 6px;font-weight:700}
+.dm .row{margin-top:8px}
+.msg{min-height:20px;font-size:13px;color:var(--am);margin-top:10px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hd-l">
+    <h1>연차관리</h1>
+    <select id="yearSelect" class="ysel" aria-label="연도 선택"></select>
+  </div>
+  <div>
+    <button class="ic" id="thm" aria-label="테마 전환">◐</button>
+    <button class="ic" id="mnu" aria-label="데이터 관리">⋯</button>
+  </div>
+</header>
+
+<main id="main"></main>
+
+<button class="fab" id="add" aria-label="연차 기록 추가">+</button>
+
+<nav>
+  <button id="n1" class="on"><span>✓</span>연차 내역</button>
+  <button id="n2"><span>☰</span>설정 · 참고</button>
+</nav>
+
+<!-- 연차 추가/수정 바텀 시트 -->
+<div class="sheet" id="sh">
+  <div class="pane">
+    <h2 id="sht">연차 기록 추가</h2>
+    <label for="fdate">날짜</label>
+    <input id="fdate" type="date">
+
+    <label>구분</label>
+    <div class="type-pills" id="fpills">
+      <button type="button" class="pill on" data-val="1" data-label="연차">연차 (1일)</button>
+      <button type="button" class="pill" data-val="0.5" data-label="오전반차">오전반차 (0.5)</button>
+      <button type="button" class="pill" data-val="0.5" data-label="오후반차">오후반차 (0.5)</button>
+    </div>
+
+    <label for="fmemo">메모 (선택)</label>
+    <input id="fmemo" maxlength="40" placeholder="예: 병원 진료, 개인 사유">
+
+    <div class="row">
+      <button type="button" id="fx">취소</button>
+      <button type="button" class="del" id="fdel" style="display:none">삭제</button>
+      <button type="button" class="pri" id="fs">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 데이터 관리 바텀 시트 -->
+<div class="sheet" id="sh2">
+  <div class="pane dm">
+    <h2>데이터 관리</h2>
+    <div style="font-size:12.5px;color:var(--sub)" id="savedInfo">미저장</div>
+    <div style="font-size:12.5px;color:var(--sub);margin-top:4px" id="backupInfo">마지막 백업: 기록 없음</div>
+
+    <h3>백업</h3>
+    <div class="row"><button class="pri" id="sv">백업 파일 저장 (.json)</button></div>
+
+    <h3>복원</h3>
+    <input type="file" id="rf" accept=".json,application/json,text/plain" style="font-size:14px;margin-bottom:4px">
+    <div class="row"><button id="rsb">복원 실행</button></div>
+
+    <h3>초기화</h3>
+    <div class="row"><button class="del" id="rtb">전체 데이터 초기화</button></div>
+
+    <div class="msg" id="msg"></div>
+    <div class="row"><button id="cl2">닫기</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var KEY = "leave_pwa_v8_1";
+  var BACKUP_DAYS_WARN = 7;
+  var currentYear = new Date().getFullYear();
+  var state = { totals: { [currentYear]: 15 }, records: [], updated: null, lastBackup: null, dirty: false };
+  var tab = 1, editId = null, delArm = false;
+  var selVal = "1", selLabel = "연차";
+  var parsedRestore = null, armR = false, armX = false;
+
+  var helpText = "• 연차 기록: 오른쪽 아래 + 버튼을 눌러 날짜와 구분(연차/반차)을 기록하세요.\n• 데이터 저장: 모든 기록은 브라우저(localStorage)에 자동 저장됩니다.\n• 백업 알림: 마지막 백업 후 7일이 지나거나 변경사항이 생기면 상단에 알림이 표시됩니다.\n• 주의사항: 브라우저 방문 기록 및 캐시를 삭제하면 데이터가 초기화되므로 주기적으로 백업해 주세요.";
+  var noteText = "• 근거: 근로기준법 제60조에 따른 연차 유급휴가 규정\n• 반차 사용: 오전/오후 반차는 각 0.5일로 차감\n• 둘째, 넷째주 토요일 격주휴무\n• 본인, 배우자 생일 및 결혼기념일 잔업 ❌\n• 월화목금: 07:30~19:30 (점심 11:50~12:50)\n• 수요일: 07:30~16:00 (점심 11:50~12:20)\n• 토요일: 07:30~13:30 (점심 ❌)\n• 특근: 07:30~15:00 (점심 11:50~12:50)";
+
+  function $(id){ return document.getElementById(id); }
+  function pad(n){ return n < 10 ? "0" + n : "" + n; }
+  function toNum(v){ var n = parseFloat(v); return Number.isFinite(n) ? n : 0; }
+  function fmt1(n){ var s = (Math.round(n * 10) / 10).toFixed(1); return s.endsWith(".0") ? s.slice(0, -2) : s; }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function fmtDateYMD(iso){
+    if(!iso) return null;
+    var d = new Date(iso);
+    if(isNaN(d)) return null;
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+  function daysSince(iso){
+    if(!iso) return Infinity;
+    var t = new Date(iso).getTime();
+    if(!Number.isFinite(t)) return Infinity;
+    return Math.floor((Date.now() - t) / (1000 * 60 * 60 * 24));
+  }
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(raw){
+        var obj = JSON.parse(raw);
+        if(obj && typeof obj === "object"){
+          if(obj.totals && typeof obj.totals === "object") state.totals = obj.totals;
+          else if(obj.total !== undefined) state.totals = { [currentYear]: toNum(obj.total) };
+          state.records = Array.isArray(obj.records) ? obj.records : [];
+          state.updated = obj.updated || null;
+          state.lastBackup = obj.lastBackup || null;
+          state.dirty = Boolean(obj.dirty);
+        }
+      }
+    }catch(e){}
+  }
+
+  function save(markDirty){
+    if(markDirty !== false) state.dirty = true;
+    state.updated = new Date().toISOString();
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  function initYearSelect(){
+    var ySelect = $("yearSelect");
+    ySelect.innerHTML = "";
+    var baseYear = new Date().getFullYear();
+    var recordYears = state.records
+      .map(function(r){ return r.date ? parseInt(r.date.slice(0, 4), 10) : null; })
+      .filter(function(y){ return y && !isNaN(y); });
+
+    var yearsSet = new Set([baseYear + 1, baseYear, 2026, currentYear].concat(recordYears));
+    var sortedYears = Array.from(yearsSet).sort(function(a, b){ return b - a; });
+
+    sortedYears.forEach(function(y){
+      var opt = document.createElement("option");
+      opt.value = y;
+      opt.textContent = y + "년";
+      if(y === currentYear) opt.selected = true;
+      ySelect.appendChild(opt);
+    });
+  }
+
+  function calcUsed(year){
+    return state.records
+      .filter(function(r){ return r.date && r.date.startsWith(String(year)); })
+      .reduce(function(sum, r){ return sum + toNum(r.amount); }, 0);
+  }
+
+  function syncMenuDot(){
+    var elapsed = daysSince(state.lastBackup);
+    var needAlert = (state.records.length > 0 || Object.keys(state.totals).length > 1) && (state.dirty || elapsed >= BACKUP_DAYS_WARN);
+    $("mnu").className = needAlert ? "ic dot" : "ic";
+  }
+
+  function backupBannerHtml(){
+    var elapsed = daysSince(state.lastBackup);
+    var hasAnyData = state.records.length > 0 || toNum(state.totals[currentYear]) !== 15;
+    if(!hasAnyData) return "";
+    if(elapsed >= BACKUP_DAYS_WARN){
+      var reason = state.lastBackup ? ("마지막 백업 후 " + elapsed + "일이 지났어요.") : "아직 백업한 기록이 없어요.";
+      return '<div class="alert">' +
+        '<div class="alert-tx"><b>백업한 지 오래됐어요</b><span>' + reason + (state.dirty ? ' · 미백업 변경사항 있음' : '') + '</span></div>' +
+        '<button type="button" class="alert-btn" id="btnQuickBackup">백업하기</button>' +
+      '</div>';
+    }
+    return "";
+  }
+
+  function render(){
+    $("n1").className = tab === 1 ? "on" : "";
+    $("n2").className = tab === 2 ? "on" : "";
+    $("add").style.display = tab === 1 ? "grid" : "none";
+    syncMenuDot();
+    $("main").innerHTML = backupBannerHtml() + (tab === 1 ? viewMain() : viewSettings());
+  }
+
+  function viewMain(){
+    var year = currentYear;
+    var yearTotal = toNum(state.totals[year] !== undefined ? state.totals[year] : 15);
+    var used = calcUsed(year);
+    var remain = Math.max(0, yearTotal - used);
+    var pct = yearTotal > 0 ? Math.min(100, Math.round((used / yearTotal) * 100)) : 0;
+    var lastBkDate = fmtDateYMD(state.lastBackup);
+
+    var h = '<div class="card sum">' +
+      '<div class="r"><span>' + year + '년 남은 연차</span><span>사용률 ' + pct + '%</span></div>' +
+      '<div class="big-row">' +
+        '<div class="big">' + fmt1(remain) + '<small>일</small></div>' +
+        '<div class="un">총 <b>' + fmt1(yearTotal) + '</b>일 · 사용 <b>' + fmt1(used) + '</b>일</div>' +
+      '</div>' +
+      '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="bk-meta">' +
+        '<span>마지막 백업: ' + (lastBkDate ? esc(lastBkDate) : '기록 없음') + '</span>' +
+        (state.dirty
+          ? '<span class="bk-pill dirty">백업 안 한 변경사항 있음</span>'
+          : (lastBkDate ? '<span class="bk-pill clean">백업 최신</span>' : '')) +
+      '</div>' +
+    '</div>';
+
+    var list = state.records
+      .filter(function(r){ return r.date && r.date.startsWith(String(year)); })
+      .sort(function(a, b){ return (b.date || "").localeCompare(a.date || ""); });
+
+    if(!list.length){
+      return h + '<div class="empty">' + year + '년 연차 사용 내역이 없어요.<br>오른쪽 아래 <b>+</b> 버튼으로 첫 연차를 기록하세요.</div>';
+    }
+
+    h += '<div class="sec"><span>사용 내역 (최신순)</span><span>총 ' + list.length + '건</span></div>';
+
+    var days = ['일', '월', '화', '수', '목', '금', '토'];
+    list.forEach(function(r){
+      var dObj = r.date ? new Date(r.date + "T00:00:00") : null;
+      var dayName = dObj && !isNaN(dObj) ? days[dObj.getDay()] : "";
+      var mmdd = r.date ? r.date.slice(5).replace("-", "/") : "--/--";
+      var isHalf = toNum(r.amount) < 1;
+      var memo = (r.reason || "").trim();
+
+      h += '<div class="card it">' +
+        '<div class="day-box' + (isHalf ? ' half' : '') + '"><span>' + fmt1(toNum(r.amount)) + '</span><small>일</small></div>' +
+        '<div class="nm">' +
+          '<b>' + esc(r.date || "-") + (dayName ? ' (' + dayName + ')' : '') + '</b>' +
+          '<div class="sub2">' +
+            '<span class="badge' + (isHalf ? ' half' : '') + '">' + esc(r.label || "연차") + '</span>' +
+            '<span class="memo">' + (memo ? esc(memo) : mmdd + ' 사용') + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<button class="mn" data-e="' + esc(r.id) + '" aria-label="수정">⋮</button>' +
+      '</div>';
+    });
+
+    return h;
+  }
+
+  function viewSettings(){
+    var year = currentYear;
+    var yearTotal = toNum(state.totals[year] !== undefined ? state.totals[year] : 15);
+    var monthly = [0,0,0,0,0,0,0,0,0,0,0,0];
+    state.records.forEach(function(r){
+      if(r.date && r.date.startsWith(String(year))){
+        var m = parseInt(r.date.slice(5, 7), 10);
+        if(m >= 1 && m <= 12) monthly[m - 1] += toNum(r.amount);
+      }
+    });
+    var mx = Math.max.apply(null, monthly.concat([1]));
+
+    var h = '<div class="card">' +
+      '<div class="info-title">' + year + '년 총 연차 일수 설정</div>' +
+      '<div style="font-size:13px;color:var(--sub)">연도별로 부여받은 총 연차 개수를 입력하세요.</div>' +
+      '<div class="set-row">' +
+        '<input type="number" id="totalInput" step="0.5" min="0" value="' + yearTotal + '" inputmode="decimal">' +
+        '<button type="button" id="btnSetTotal">적용</button>' +
+      '</div>' +
+    '</div>';
+
+    h += '<div class="card">' +
+      '<div class="info-title">' + year + '년 월별 사용 추이</div>' +
+      '<div class="chart">';
+    for(var i = 0; i < 12; i++){
+      var v = monthly[i];
+      var barH = v > 0 ? Math.max(8, Math.round((v / mx) * 90)) : 2;
+      h += '<div' + (v > 0 ? ' class="cur"' : '') + '>' +
+        '<small>' + (v > 0 ? fmt1(v) : '') + '</small>' +
+        '<i style="height:' + barH + 'px"></i>' +
+        (i + 1) + '월' +
+      '</div>';
+    }
+    h += '</div></div>';
+
+    h += '<div class="card"><div class="info-title">근무 및 휴무 참고사항</div><div class="info-box">' + esc(noteText) + '</div></div>';
+    h += '<div class="card"><div class="info-title">도움말</div><div class="info-box">' + esc(helpText) + '</div></div>';
+    return h;
+  }
+
+  function setPill(label, val){
+    selLabel = label;
+    selVal = String(val);
+    var pills = $("fpills").querySelectorAll(".pill");
+    for(var i = 0; i < pills.length; i++){
+      var p = pills[i];
+      p.className = (p.getAttribute("data-label") === label) ? "pill on" : "pill";
+    }
+  }
+
+  function openSheet(id){
+    editId = id;
+    delArm = false;
+    var it = id ? state.records.filter(function(x){ return x.id === id; })[0] : null;
+    $("sht").textContent = it ? "연차 기록 수정" : "연차 기록 추가";
+
+    if(it){
+      $("fdate").value = it.date || "";
+      setPill(it.label || "연차", it.amount || 1);
+      $("fmemo").value = it.reason || "";
+      $("fdel").style.display = "";
+      $("fdel").textContent = "삭제";
+    } else {
+      var d = new Date();
+      $("fdate").value = currentYear + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+      setPill("연차", "1");
+      $("fmemo").value = "";
+      $("fdel").style.display = "none";
+    }
+    $("sh").className = "sheet on";
+  }
+
+  function closeSheet(){ $("sh").className = "sheet"; }
+
+  $("fpills").addEventListener("click", function(e){
+    var btn = e.target.closest(".pill");
+    if(!btn) return;
+    setPill(btn.getAttribute("data-label"), btn.getAttribute("data-val"));
+  });
+
+  $("add").onclick = function(){ openSheet(null); };
+  $("fx").onclick = closeSheet;
+  $("sh").addEventListener("click", function(e){ if(e.target === $("sh")) closeSheet(); });
+
+  $("fs").onclick = function(){
+    var date = $("fdate").value;
+    if(!date){ $("fdate").focus(); return; }
+    var inputYear = parseInt(date.slice(0, 4), 10);
+    var amount = toNum(selVal);
+    var reason = ($("fmemo").value || "").trim();
+
+    if(editId){
+      var it = state.records.filter(function(x){ return x.id === editId; })[0];
+      if(it){
+        it.date = date;
+        it.amount = amount;
+        it.label = selLabel;
+        it.reason = reason;
+      }
+    } else {
+      var id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now() + "_" + Math.random().toString(36).slice(2));
+      state.records.push({ id: id, date: date, amount: amount, label: selLabel, reason: reason });
+    }
+
+    if(inputYear && inputYear !== currentYear){
+      currentYear = inputYear;
+    }
+    save(true);
+    initYearSelect();
+    closeSheet();
+    render();
+  };
+
+  $("fdel").onclick = function(){
+    if(!delArm){
+      delArm = true;
+      $("fdel").textContent = "한 번 더 누르면 삭제";
+      return;
+    }
+    state.records = state.records.filter(function(x){ return x.id !== editId; });
+    save(true);
+    initYearSelect();
+    closeSheet();
+    render();
+  };
+
+  $("main").addEventListener("click", function(e){
+    if(e.target && e.target.id === "btnQuickBackup"){
+      openMenuSheet();
+      return;
+    }
+    var m = e.target.closest("[data-e]");
+    if(m){ openSheet(m.getAttribute("data-e")); return; }
+    if(e.target && e.target.id === "btnSetTotal"){
+      var val = toNum($("totalInput").value);
+      state.totals[currentYear] = val;
+      save(true);
+      render();
+      alert(currentYear + "년 총 연차가 " + fmt1(val) + "일로 적용되었습니다.");
+    }
+  });
+
+  $("yearSelect").addEventListener("change", function(e){
+    currentYear = parseInt(e.target.value, 10);
+    render();
+  });
+
+  $("n1").onclick = function(){ tab = 1; render(); };
+  $("n2").onclick = function(){ tab = 2; render(); };
+
+  function setMsg(t){ $("msg").textContent = t; }
+  function disarm(){ armR = false; armX = false; $("rsb").textContent = "복원 실행"; $("rtb").textContent = "전체 데이터 초기화"; }
+  function closeSheet2(){ $("sh2").className = "sheet"; }
+  function refreshBackupInfoText(){
+    $("savedInfo").textContent = state.updated ? "마지막 수정: " + new Date(state.updated).toLocaleString("ko-KR") : "아직 저장된 기록이 없습니다.";
+    var lastBkDate = fmtDateYMD(state.lastBackup);
+    $("backupInfo").textContent = "마지막 백업: " + (lastBkDate ? lastBkDate : "기록 없음") + (state.dirty ? " (백업 안 한 변경사항 있음)" : "");
+  }
+
+  function openMenuSheet(){
+    parsedRestore = null;
+    $("rf").value = "";
+    disarm();
+    setMsg("");
+    refreshBackupInfoText();
+    $("sh2").className = "sheet on";
+  }
+
+  $("mnu").onclick = openMenuSheet;
+  $("cl2").onclick = closeSheet2;
+  $("sh2").addEventListener("click", function(e){ if(e.target === $("sh2")) closeSheet2(); });
+
+  $("sv").onclick = function(){
+    state.lastBackup = new Date().toISOString();
+    state.dirty = false;
+    save(false);
+
+    var payload = JSON.stringify(state, null, 2);
+    var t = new Date();
+    var fn = "연차관리_백업_" + t.getFullYear() + pad(t.getMonth() + 1) + pad(t.getDate()) + ".json";
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([payload], { type: "application/json" }));
+    a.download = fn;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    refreshBackupInfoText();
+    render();
+    setMsg("백업 파일을 저장하고 마지막 백업일을 갱신했어요.");
+  };
+
+  $("rf").onchange = function(){
+    var f = this.files && this.files[0];
+    if(!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      try{
+        var obj = JSON.parse(String(r.result));
+        if(!obj || typeof obj !== "object" || !Array.isArray(obj.records)) throw new Error();
+        parsedRestore = obj;
+        disarm();
+        setMsg("파일 확인 완료 (" + obj.records.length + "건). 아래 [복원 실행]을 눌러 주세요.");
+      }catch(err){
+        parsedRestore = null;
+        disarm();
+        setMsg("올바른 연차관리 백업 파일이 아닙니다.");
+      }
+    };
+    r.readAsText(f, "utf-8");
+  };
+
+  $("rsb").onclick = function(){
+    armX = false; $("rtb").textContent = "전체 데이터 초기화";
+    if(!parsedRestore){ setMsg("먼저 복원할 백업(.json) 파일을 선택해 주세요."); return; }
+    if(!armR){
+      armR = true;
+      $("rsb").textContent = "한 번 더 누르면 덮어쓰기";
+      setMsg("현재 데이터가 백업 파일 내용으로 교체됩니다.");
+      return;
+    }
+    if(parsedRestore.totals && typeof parsedRestore.totals === "object") state.totals = parsedRestore.totals;
+    else if(parsedRestore.total !== undefined) state.totals = { [currentYear]: toNum(parsedRestore.total) };
+
+    state.records = parsedRestore.records.map(function(r){
+      return {
+        id: r.id || ((window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now() + "_" + Math.random().toString(36).slice(2))),
+        date: r.date || "",
+        amount: toNum(r.amount),
+        label: r.label || "연차",
+        reason: (r.reason || "").toString()
+      };
+    });
+    if(parsedRestore.lastBackup) state.lastBackup = parsedRestore.lastBackup;
+    save(false);
+    initYearSelect();
+    render();
+    closeSheet2();
+  };
+
+  $("rtb").onclick = function(){
+    armR = false; $("rsb").textContent = "복원 실행";
+    if(!armX){
+      armX = true;
+      $("rtb").textContent = "한 번 더 누르면 모두 삭제";
+      setMsg("모든 연도 설정과 연차 기록이 영구 삭제됩니다.");
+      return;
+    }
+    state = { totals: { [currentYear]: 15 }, records: [], updated: null, lastBackup: null, dirty: false };
+    localStorage.removeItem(KEY);
+    initYearSelect();
+    render();
+    closeSheet2();
+  };
+
+  $("thm").onclick = function(){
+    var dark = document.documentElement.getAttribute("data-theme")
+      ? document.documentElement.getAttribute("data-theme") === "dark"
+      : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+  };
+
+  if("serviceWorker" in navigator){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  }
+  try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persist()}}catch(e){}
+
+  load();
+  initYearSelect();
+  render();
+})();
+</script>
+</body>
+</html>
