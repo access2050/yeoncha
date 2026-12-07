@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<link rel="manifest" href="manifest.json">
+<script type="text/javascript" nonce="d028d60e826545368abb3b54143" src="//local.adguard.org?ts=1796602485390&amp;type=content-script&amp;dmn=contribution.usercontent.google.com&amp;url=https%3A%2F%2Fcontribution.usercontent.google.com%2Fdownload%3Fc%3DCgxiYXJkX3N0b3JhZ2USUBINcmVzcG9uc2VfZGF0YRo_CjBkMDIwNDk0MGMzNzljZmZjMDAwNjYxZjJmNGNiZWVhMDAxYWY4MGFmNmUyZTM3MmESCxIHENThu5D5FRgB%26filename%3Dout%2Findex.html%26opi%3D103135050&amp;app=chrome.exe&amp;css=3&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1"></script><script type="text/javascript" nonce="d028d60e826545368abb3b54143" src="//local.adguard.org?ts=1796602485390&amp;name=AdGuard%20Extra&amp;type=user-script"></script><link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#12141A">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -130,7 +130,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
   </div>
   <div>
     <button class="ic" id="thm" aria-label="테마 전환">◐</button>
-    <button class="ic" id="mnu" aria-label="데이터 관리">⋯</button>
+    <button class="ic" id="mnu" aria-label="데이터 관리">≡</button>
   </div>
 </header>
 
@@ -201,7 +201,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
   var parsedRestore = null, armR = false, armX = false;
 
   var helpText = "• 연차 기록: 오른쪽 아래 + 버튼을 눌러 날짜와 구분(연차/반차)을 기록하세요.\n• 데이터 저장: 모든 기록은 브라우저(localStorage)에 자동 저장됩니다.\n• 백업 알림: 마지막 백업 후 7일이 지나거나 변경사항이 생기면 상단에 알림이 표시됩니다.\n• 주의사항: 브라우저 방문 기록 및 캐시를 삭제하면 데이터가 초기화되므로 주기적으로 백업해 주세요.";
-  var noteText = "• 근거: 근로기준법 제60조에 따른 연차 유급휴가 규정\n• 반차 사용: 오전/오후 반차는 각 0.5일로 차감\n• 둘째, 넷째주 토요일 격주휴무\n• 본인, 배우자 생일 및 결혼기념일 잔업 ❌\n• 월화목금: 07:30~19:30 (점심 11:50~12:50)\n• 수요일: 07:30~16:00 (점심 11:50~12:20)\n• 토요일: 07:30~13:30 (점심 휴식시간 ❌)\n• 특근: 07:30~15:00 (점심 11:50~12:50)";
+  var noteText = "• 근거: 근로기준법 제60조에 따른 연차 유급휴가 규정\n• 반차 사용: 오전/오후 반차는 각 0.5일로 차감\n• 둘째, 넷째주 토요일 격주휴무\n• 본인, 배우자 생일 및 결혼기념일 잔업 ❌\n• 월화목금: 07:30~19:30 (점심 11:50~12:50)\n• 수요일: 07:30~16:00 (점심 11:50~12:20)\n• 토요일: 07:30~13:30 (점심 ❌)\n• 특근: 07:30~15:00 (점심 11:50~12:50)";
 
   function $(id){ return document.getElementById(id); }
   function pad(n){ return n < 10 ? "0" + n : "" + n; }
