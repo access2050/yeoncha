@@ -39,10 +39,10 @@ h1{font-size:24px;margin:0;font-weight:700;letter-spacing:-.02em}
 .ysel{background:var(--acs);color:var(--ac);border:0;border-radius:12px;padding:6px 10px;font-size:15px;font-weight:700;cursor:pointer}
 .ysel option{background:var(--card);color:var(--tx)}
 .ic{width:36px;height:36px;border-radius:50%;font-size:18px;color:var(--sub);display:inline-grid;place-items:center;position:relative}
-#mnu{width:44px;height:44px;vertical-align:middle;color:var(--tx)}
 #thm{vertical-align:middle}
 .ic:active{background:var(--tr)}
-.ic.dot::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--am)}
+#n2{position:relative}
+#n2.dot::after{content:"";position:absolute;top:0;left:calc(50% + 18px);width:8px;height:8px;border-radius:50%;background:var(--am)}
 
 main{padding:14px 16px}
 .alert{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ams);border:1px solid rgba(199,125,30,.32);border-radius:16px;padding:12px 14px;margin-bottom:10px;font-size:13.5px}
@@ -143,7 +143,6 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
   </div>
   <div>
     <button class="ic" id="thm" aria-label="테마 전환">◐</button>
-    <button class="ic" id="mnu" aria-label="데이터 관리"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:block;margin:auto"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
   </div>
 </header>
 
@@ -305,7 +304,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
   function syncMenuDot(){
     var elapsed = daysSince(state.lastBackup);
     var needAlert = (state.records.length > 0 || Object.keys(state.totals).length > 1) && (state.dirty || elapsed >= BACKUP_DAYS_WARN);
-    $("mnu").className = needAlert ? "ic dot" : "ic";
+    $("n2").classList.toggle("dot", Boolean(needAlert));
   }
 
   function backupBannerHtml(){
@@ -446,6 +445,10 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
     }
     h += '</div></div>';
 
+    h += '<div class="card"><div class="info-title">데이터 관리</div>' +
+      '<div style="font-size:13px;color:var(--sub)">백업 파일 저장, 복원, 초기화</div>' +
+      '<div class="row" style="margin-top:10px"><button type="button" class="pri" id="btnData">데이터 관리 열기</button></div></div>';
+
     h += '<div class="card"><div class="info-title">근무 및 휴무 참고사항</div><div class="info-box">' + esc(noteText) + '</div></div>';
     h += '<div class="card"><div class="info-title">도움말</div><div class="info-box">' + esc(helpText) + '</div></div>';
     return h;
@@ -548,7 +551,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
   };
 
   $("main").addEventListener("click", function(e){
-    if(e.target && e.target.id === "btnQuickBackup"){
+    if(e.target && (e.target.id === "btnQuickBackup" || e.target.id === "btnData")){
       openMenuSheet();
       return;
     }
@@ -603,7 +606,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
     $("sh2").className = "sheet on";
   }
 
-  $("mnu").onclick = openMenuSheet;
+  
   $("cl2").onclick = closeSheet2;
   $("sh2").addEventListener("click", function(e){ if(e.target === $("sh2")) closeSheet2(); });
 
