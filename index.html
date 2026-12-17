@@ -91,6 +91,7 @@ main{padding:14px 16px}
 .cal .sun{color:var(--rd)}.cal .off{background:var(--tr);color:var(--rd)}
 .cal .lv{background:var(--acs);color:var(--ac)}.cal .lv.half{background:var(--grs);color:var(--gr)}
 .cal .today{box-shadow:inset 0 0 0 2px var(--ac)}
+textarea{width:100%;min-height:240px;font:inherit;font-size:15px;line-height:1.6;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px}
 .empty{text-align:center;color:var(--sub);padding:44px 16px;line-height:1.6;font-size:15px}
 .fab{position:fixed;right:max(20px,calc(50% - 240px));bottom:calc(84px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;background:var(--ac);color:#fff;font-size:30px;box-shadow:0 6px 18px rgba(0,0,0,.3);display:grid;place-items:center;z-index:15}
 .fab:active{transform:scale(.96)}
@@ -183,6 +184,10 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
   </div>
 </div>
 
+<div class="sheet" id="sh3"><div class="pane"><h2>참고사항 수정</h2>
+<label for="fnote">한 줄에 한 항목씩 적으세요</label><textarea id="fnote"></textarea>
+<div class="row"><button type="button" id="nx">취소</button><button type="button" class="pri" id="ns">저장</button></div></div></div>
+
 <!-- 데이터 관리 바텀 시트 -->
 <div class="sheet" id="sh2">
   <div class="pane dm">
@@ -192,6 +197,10 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 
     <h3>백업</h3>
     <div class="row"><button class="pri" id="sv">백업 파일 저장 (.json)</button></div>
+
+    <div id="auto"><h3>자동저장 파일</h3>
+    <div style="font-size:12.5px;color:var(--sub)" id="fsInfo"></div>
+    <div class="row" id="fsBtns"><button class="pri" id="fp">파일 지정</button><button id="fn">지금 저장</button><button id="fu">해제</button></div></div>
 
     <h3>복원</h3>
     <input type="file" id="rf" accept=".json,application/json,text/plain" style="font-size:14px;margin-bottom:4px">
@@ -252,6 +261,9 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 
   function todayStr(){ var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
 
+  function noteRaw(){ return typeof state.notes === "string" ? state.notes : noteText.replace(/^• /gm, ""); }
+  function noteLines(){ return noteRaw().split("\n").filter(function(t){ return t.trim(); }).map(function(t){ return "• " + t; }).join("\n"); }
+
   function load(){
     try{
       var raw = localStorage.getItem(KEY);
@@ -264,6 +276,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
           state.updated = obj.updated || null;
           state.lastBackup = obj.lastBackup || null;
           state.dirty = Boolean(obj.dirty);
+          if(typeof obj.notes === "string") state.notes = obj.notes;
         }
       }
     }catch(e){}
@@ -273,6 +286,52 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
     if(markDirty !== false) state.dirty = true;
     state.updated = new Date().toISOString();
     try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+    if(markDirty !== false) fsSync();
+  }
+
+  // 자동저장 파일 (File System Access API)
+  var fsHandle = null, fsQueue = Promise.resolve(), fsNote = "";
+  function fsStore(mode, fn){
+    return new Promise(function(ok, no){
+      var o = indexedDB.open("leave_fs", 1);
+      o.onupgradeneeded = function(){ o.result.createObjectStore("h"); };
+      o.onerror = function(){ no(o.error); };
+      o.onsuccess = function(){
+        var db = o.result, t = db.transaction("h", mode), q = fn(t.objectStore("h"));
+        t.oncomplete = function(){ db.close(); ok(q.result); };
+        t.onerror = function(){ db.close(); no(t.error); };
+      };
+    });
+  }
+  function fsShow(t){
+    if(t !== undefined) fsNote = t;
+    if(!window.showSaveFilePicker){
+      $("fsBtns").style.display = "none";
+      $("fsInfo").textContent = "이 브라우저는 자동저장 파일을 지원하지 않아요. 위의 백업 파일 저장을 이용해 주세요.";
+      return;
+    }
+    $("fsInfo").textContent = fsNote || (fsHandle ? "지정된 파일: " + fsHandle.name + " (바뀔 때마다 덮어씁니다)" : "새 파일을 지정하세요. 기존 백업 파일을 고르면 내용이 지워질 수 있어요.");
+  }
+  function fsSync(){
+    var h = fsHandle;
+    if(!h) return;
+    var opt = { mode: "readwrite" };
+    var perm = h.queryPermission ? h.queryPermission(opt).then(function(p){ return p === "granted" ? p : h.requestPermission(opt); }) : Promise.resolve("granted");
+    fsQueue = fsQueue.then(function(){ return perm; }).then(function(p){
+      if(p !== "granted") throw new Error("denied");
+      var stamp = state.updated, copy = JSON.parse(JSON.stringify(state));
+      copy.lastBackup = new Date().toISOString(); copy.dirty = false;
+      return h.createWritable().then(function(w){
+        return w.write(JSON.stringify(copy, null, 2)).then(function(){ return w.close(); });
+      }).then(function(){
+        if(stamp === state.updated){
+          state.lastBackup = copy.lastBackup; state.dirty = false;
+          try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+        }
+        fsShow(h.name + "에 저장했어요. " + new Date().toLocaleTimeString("ko-KR"));
+        refreshBackupInfoText(); render();
+      });
+    }).catch(function(){ fsShow("자동저장에 실패했어요. [지금 저장]을 눌러 허용하거나 파일을 다시 지정해 주세요."); });
   }
 
   function initYearSelect(){
@@ -455,7 +514,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
       '<div style="font-size:13px;color:var(--sub)">백업 파일 저장, 복원, 초기화</div>' +
       '<div class="row" style="margin-top:10px"><button type="button" class="pri" id="btnData">데이터 관리 열기</button></div></div>';
 
-    h += '<div class="card"><div class="info-title">근무 및 휴무 참고사항</div><div class="info-box">' + esc(noteText) + '</div></div>';
+    h += '<div class="card"><div class="info-title">근무 및 휴무 참고사항</div><div class="info-box">' + esc(noteLines()) + '</div><div class="row" style="margin-top:12px"><button type="button" id="btnNote">추가 · 수정</button></div></div>';
     h += '<div class="card"><div class="info-title">도움말</div><div class="info-box">' + esc(helpText) + '</div></div>';
     return h;
   }
@@ -575,6 +634,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
     }
     var m = e.target.closest("[data-e]");
     if(m){ openSheet(m.getAttribute("data-e")); return; }
+    if(e.target && e.target.id === "btnNote"){ $("fnote").value = noteRaw(); $("sh3").className = "sheet on"; return; }
     if(e.target && e.target.id === "btnSetTotal"){
       var val = parseFloat($("totalInput").value);
       if(!Number.isFinite(val) || val < 0){ alert("총 연차 일수를 0 이상의 숫자로 입력해 주세요."); return; }
@@ -609,6 +669,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
     disarm();
     setMsg("");
     refreshBackupInfoText();
+    fsShow("");
     $("sh2").className = "sheet on";
   }
 
@@ -677,8 +738,10 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
         reason: (r.reason || "").toString()
       };
     });
+    if(typeof parsedRestore.notes === "string") state.notes = parsedRestore.notes;
     if(parsedRestore.lastBackup) state.lastBackup = parsedRestore.lastBackup;
     save(false);
+    fsSync();
     initYearSelect();
     render();
     closeSheet2();
@@ -717,6 +780,20 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
     navigator.serviceWorker.register("sw.js").catch(function(){});
   }
   try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persist()}}catch(e){}
+
+  $("fp").onclick = function(){
+    showSaveFilePicker({ suggestedName: "연차관리_자동백업.json", types: [{ description: "JSON", accept: { "application/json": [".json"] } }] })
+      .then(function(h){
+        fsHandle = h; fsSync();
+        return fsStore("readwrite", function(st){ return st.put(h, "f"); });
+      }).catch(function(e){ if(!e || e.name !== "AbortError") fsShow("파일을 지정하지 못했어요."); });
+  };
+  $("fn").onclick = function(){ if(fsHandle) fsSync(); else fsShow("먼저 파일을 지정해 주세요."); };
+  $("fu").onclick = function(){ fsHandle = null; fsStore("readwrite", function(st){ return st.delete("f"); }).catch(function(){}); fsShow(""); };
+  if(window.showSaveFilePicker) fsStore("readonly", function(st){ return st.get("f"); }).then(function(h){ fsHandle = h || null; }).catch(function(){});
+
+  $("nx").onclick = function(){ $("sh3").className = "sheet"; };
+  $("ns").onclick = function(){ state.notes = $("fnote").value; save(true); $("sh3").className = "sheet"; render(); };
 
   load();
   initYearSelect();
