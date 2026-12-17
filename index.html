@@ -310,11 +310,17 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
   function backupBannerHtml(){
     var elapsed = daysSince(state.lastBackup);
     var hasAnyData = state.records.length > 0 || toNum(state.totals[currentYear]) !== 15;
-    if(!hasAnyData) return "";
+    if(!hasAnyData && !state.dirty) return "";
     if(elapsed >= BACKUP_DAYS_WARN){
       var reason = state.lastBackup ? ("마지막 백업 후 " + elapsed + "일이 지났어요.") : "아직 백업한 기록이 없어요.";
       return '<div class="alert">' +
         '<div class="alert-tx"><b>백업한 지 오래됐어요</b><span>' + reason + (state.dirty ? ' · 미백업 변경사항 있음' : '') + '</span></div>' +
+        '<button type="button" class="alert-btn" id="btnQuickBackup">백업하기</button>' +
+      '</div>';
+    }
+    if(state.dirty){
+      return '<div class="alert">' +
+        '<div class="alert-tx"><b>백업 안 한 변경사항이 있어요</b><span>지금 백업해 두세요.</span></div>' +
         '<button type="button" class="alert-btn" id="btnQuickBackup">백업하기</button>' +
       '</div>';
     }
