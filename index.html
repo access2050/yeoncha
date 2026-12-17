@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<script type="text/javascript" nonce="d028d60e826545368abb3b54143" src="//local.adguard.org?ts=1796602485390&amp;type=content-script&amp;dmn=contribution.usercontent.google.com&amp;url=https%3A%2F%2Fcontribution.usercontent.google.com%2Fdownload%3Fc%3DCgxiYXJkX3N0b3JhZ2USUBINcmVzcG9uc2VfZGF0YRo_CjBkMDIwNDk0MGMzNzljZmZjMDAwNjYxZjJmNGNiZWVhMDAxYWY4MGFmNmUyZTM3MmESCxIHENThu5D5FRgB%26filename%3Dout%2Findex.html%26opi%3D103135050&amp;app=chrome.exe&amp;css=3&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1"></script><script type="text/javascript" nonce="d028d60e826545368abb3b54143" src="//local.adguard.org?ts=1796602485390&amp;name=AdGuard%20Extra&amp;type=user-script"></script><link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#12141A">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -39,6 +39,8 @@ h1{font-size:24px;margin:0;font-weight:700;letter-spacing:-.02em}
 .ysel{background:var(--acs);color:var(--ac);border:0;border-radius:12px;padding:6px 10px;font-size:15px;font-weight:700;cursor:pointer}
 .ysel option{background:var(--card);color:var(--tx)}
 .ic{width:36px;height:36px;border-radius:50%;font-size:18px;color:var(--sub);display:inline-grid;place-items:center;position:relative}
+#mnu{width:44px;height:44px;vertical-align:middle;color:var(--tx)}
+#thm{vertical-align:middle}
 .ic:active{background:var(--tr)}
 .ic.dot::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--am)}
 
@@ -78,6 +80,17 @@ main{padding:14px 16px}
 .badge.half{background:var(--grs);color:var(--gr)}
 .mn{width:30px;height:40px;color:var(--sub);font-size:18px;flex:none}
 
+.sum .big.neg{color:var(--rd)}
+.pay{margin-top:4px;font-size:13.5px;color:var(--sub)}.pay b{color:var(--tx)}
+.badge.plan{background:var(--ams);color:var(--am)}
+.cal-hd{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;text-align:center}
+.cal>span{font-size:12px;color:var(--sub)}
+.cal button{height:50px;border-radius:10px;padding:4px 0;display:flex;flex-direction:column;align-items:center;font-size:14px}
+.cal button small{font-size:10px;font-weight:700;margin-top:2px}
+.cal .sun{color:var(--rd)}.cal .off{background:var(--tr);color:var(--rd)}
+.cal .lv{background:var(--acs);color:var(--ac)}.cal .lv.half{background:var(--grs);color:var(--gr)}
+.cal .today{box-shadow:inset 0 0 0 2px var(--ac)}
 .empty{text-align:center;color:var(--sub);padding:44px 16px;line-height:1.6;font-size:15px}
 .fab{position:fixed;right:max(20px,calc(50% - 240px));bottom:calc(84px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;background:var(--ac);color:#fff;font-size:30px;box-shadow:0 6px 18px rgba(0,0,0,.3);display:grid;place-items:center;z-index:15}
 .fab:active{transform:scale(.96)}
@@ -130,7 +143,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
   </div>
   <div>
     <button class="ic" id="thm" aria-label="테마 전환">◐</button>
-    <button class="ic" id="mnu" aria-label="데이터 관리">≡</button>
+    <button class="ic" id="mnu" aria-label="데이터 관리"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:block;margin:auto"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
   </div>
 </header>
 
@@ -140,7 +153,8 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 
 <nav>
   <button id="n1" class="on"><span>✓</span>연차 내역</button>
-  <button id="n2"><span>☰</span>설정 · 참고</button>
+  <button id="n3"><span>▦</span>달력</button>
+  <button id="n2"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:block;margin:auto"><path d="M3 6h18M3 12h18M3 18h18"/></svg></span>설정 · 참고</button>
 </nav>
 
 <!-- 연차 추가/수정 바텀 시트 -->
@@ -159,6 +173,8 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 
     <label for="fmemo">메모 (선택)</label>
     <input id="fmemo" maxlength="40" placeholder="예: 병원 진료, 개인 사유">
+
+    <div class="msg" id="fmsg" role="alert"></div>
 
     <div class="row">
       <button type="button" id="fx">취소</button>
@@ -194,6 +210,9 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 (function(){
   var KEY = "leave_pwa_v8_1";
   var BACKUP_DAYS_WARN = 7;
+  var PAY_PER_DAY = 200000; // 남은 연차 1일당 수당(원)
+  var THEME_KEY = "leave_pwa_theme";
+  var calM = new Date().getMonth();
   var currentYear = new Date().getFullYear();
   var state = { totals: { [currentYear]: 15 }, records: [], updated: null, lastBackup: null, dirty: false };
   var tab = 1, editId = null, delArm = false;
@@ -201,7 +220,18 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
   var parsedRestore = null, armR = false, armX = false;
 
   var helpText = "• 연차 기록: 오른쪽 아래 + 버튼을 눌러 날짜와 구분(연차/반차)을 기록하세요.\n• 데이터 저장: 모든 기록은 브라우저(localStorage)에 자동 저장됩니다.\n• 백업 알림: 마지막 백업 후 7일이 지나거나 변경사항이 생기면 상단에 알림이 표시됩니다.\n• 주의사항: 브라우저 방문 기록 및 캐시를 삭제하면 데이터가 초기화되므로 주기적으로 백업해 주세요.";
-  var noteText = "• 근거: 근로기준법 제60조에 따른 연차 유급휴가 규정\n• 반차 사용: 오전/오후 반차는 각 0.5일로 차감\n• 남은연차는 수당으로 지급(1일당 20만원)\n• 둘째, 넷째주 토요일 격주휴무\n• 본인, 배우자 생일 및 결혼기념일 잔업 ❌\n• 월화목금: 07:30~19:30 (점심 11:50~12:50)\n• 수요일: 07:30~16:00 (점심 11:50~12:20)\n• 토요일: 07:30~13:30 (점심시간 ❌)\n• 특근: 07:30~15:00 (점심 11:50~12:50)";
+  // 참고사항: 한 줄에 하나씩, 따옴표 안의 글자를 고치세요. 줄 끝에는 쉼표(,)
+  var noteText = [
+    "근거: 근로기준법 제60조에 따른 연차 유급휴가 규정",
+    "반차 사용: 오전/오후 반차는 각 0.5일로 차감",
+    "남은연차는 수당으로 지급(1일당 20만원)",
+    "둘째, 넷째주 토요일 격주휴무",
+    "본인, 배우자 생일 및 결혼기념일 잔업 ❌",
+    "월화목금: 07:30~19:30 (점심 11:50~12:50)",
+    "수요일: 07:30~16:00 (점심 11:50~12:20)",
+    "토요일: 07:30~13:30 (점심시간 ❌)",
+    "특근: 07:30~15:00 (점심 11:50~12:50)"
+  ].map(function(t){ return "• " + t; }).join("\n");
 
   function $(id){ return document.getElementById(id); }
   function pad(n){ return n < 10 ? "0" + n : "" + n; }
@@ -220,6 +250,8 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
     if(!Number.isFinite(t)) return Infinity;
     return Math.floor((Date.now() - t) / (1000 * 60 * 60 * 24));
   }
+
+  function todayStr(){ var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
 
   function load(){
     try{
@@ -293,25 +325,30 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
   function render(){
     $("n1").className = tab === 1 ? "on" : "";
     $("n2").className = tab === 2 ? "on" : "";
-    $("add").style.display = tab === 1 ? "grid" : "none";
+    $("n3").className = tab === 3 ? "on" : "";
+    $("add").style.display = tab !== 2 ? "grid" : "none";
     syncMenuDot();
-    $("main").innerHTML = backupBannerHtml() + (tab === 1 ? viewMain() : viewSettings());
+    $("main").innerHTML = backupBannerHtml() + (tab === 1 ? viewMain() : tab === 2 ? viewSettings() : viewCalendar());
   }
 
   function viewMain(){
     var year = currentYear;
     var yearTotal = toNum(state.totals[year] !== undefined ? state.totals[year] : 15);
     var used = calcUsed(year);
-    var remain = Math.max(0, yearTotal - used);
+    var remain = Math.round((yearTotal - used) * 10) / 10;
+    var planned = state.records
+      .filter(function(r){ return r.date && r.date.startsWith(String(year)) && r.date > todayStr(); })
+      .reduce(function(sum, r){ return sum + toNum(r.amount); }, 0);
     var pct = yearTotal > 0 ? Math.min(100, Math.round((used / yearTotal) * 100)) : 0;
     var lastBkDate = fmtDateYMD(state.lastBackup);
 
     var h = '<div class="card sum">' +
       '<div class="r"><span>' + year + '년 남은 연차</span><span>사용률 ' + pct + '%</span></div>' +
       '<div class="big-row">' +
-        '<div class="big">' + fmt1(remain) + '<small>일</small></div>' +
-        '<div class="un">총 <b>' + fmt1(yearTotal) + '</b>일 · 사용 <b>' + fmt1(used) + '</b>일</div>' +
+        '<div class="big' + (remain < 0 ? ' neg' : '') + '">' + fmt1(remain) + '<small>일</small></div>' +
+        '<div class="un">총 <b>' + fmt1(yearTotal) + '</b>일 · 사용 <b>' + fmt1(used - planned) + '</b>일' + (planned ? ' · 예정 <b>' + fmt1(planned) + '</b>일' : '') + '</div>' +
       '</div>' +
+      '<div class="pay">' + (remain < 0 ? '연차를 <b>' + fmt1(-remain) + '일</b> 초과했어요.' : '예상 연차수당 <b>' + Math.round(remain * PAY_PER_DAY).toLocaleString("ko-KR") + '원</b>') + '</div>' +
       '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
       '<div class="bk-meta">' +
         '<span>마지막 백업: ' + (lastBkDate ? esc(lastBkDate) : '기록 없음') + '</span>' +
@@ -345,7 +382,8 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
           '<b>' + esc(r.date || "-") + (dayName ? ' (' + dayName + ')' : '') + '</b>' +
           '<div class="sub2">' +
             '<span class="badge' + (isHalf ? ' half' : '') + '">' + esc(r.label || "연차") + '</span>' +
-            '<span class="memo">' + (memo ? esc(memo) : mmdd + ' 사용') + '</span>' +
+            (r.date > todayStr() ? '<span class="badge plan">예정</span>' : '') +
+            '<span class="memo">' + (memo ? esc(memo) : mmdd + (r.date > todayStr() ? ' 예정' : ' 사용')) + '</span>' +
           '</div>' +
         '</div>' +
         '<button class="mn" data-e="' + esc(r.id) + '" aria-label="수정">⋮</button>' +
@@ -353,6 +391,24 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
     });
 
     return h;
+  }
+
+  function viewCalendar(){
+    var y = currentYear, first = new Date(y, calM, 1).getDay(), last = new Date(y, calM + 1, 0).getDate();
+    var h = '<div class="card"><div class="cal-hd"><button type="button" class="ic" data-m="-1" aria-label="이전 달">‹</button>' +
+      y + '년 ' + (calM + 1) + '월<button type="button" class="ic" data-m="1" aria-label="다음 달">›</button></div><div class="cal">';
+    ['일','월','화','수','목','금','토'].forEach(function(n){ h += '<span>' + n + '</span>'; });
+    for(var i = 0; i < first; i++) h += '<span></span>';
+    for(var d = 1; d <= last; d++){
+      var iso = y + "-" + pad(calM + 1) + "-" + pad(d), wd = (first + d - 1) % 7;
+      var list = state.records.filter(function(r){ return r.date === iso; });
+      var sum = list.reduce(function(a, r){ return a + toNum(r.amount); }, 0);
+      var nth = Math.ceil(d / 7), off = wd === 6 && (nth === 2 || nth === 4);
+      var cls = list.length ? (sum < 1 ? "lv half" : "lv") : off ? "off" : wd === 0 ? "sun" : "";
+      var tag = list.length ? (sum < 1 ? esc(String(list[0].label).slice(0, 2)) : "연차") : off ? "휴무" : "";
+      h += '<button type="button" class="' + cls + (iso === todayStr() ? ' today' : '') + '" data-d="' + iso + '">' + d + '<small>' + tag + '</small></button>';
+    }
+    return h + '</div></div>';
   }
 
   function viewSettings(){
@@ -405,7 +461,8 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
     }
   }
 
-  function openSheet(id){
+  function openSheet(id, date){
+    $("fmsg").textContent = "";
     editId = id;
     delArm = false;
     var it = id ? state.records.filter(function(x){ return x.id === id; })[0] : null;
@@ -419,7 +476,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
       $("fdel").textContent = "삭제";
     } else {
       var d = new Date();
-      $("fdate").value = currentYear + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+      $("fdate").value = date || currentYear + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
       setPill("연차", "1");
       $("fmemo").value = "";
       $("fdel").style.display = "none";
@@ -445,6 +502,15 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
     var inputYear = parseInt(date.slice(0, 4), 10);
     var amount = toNum(selVal);
     var reason = ($("fmemo").value || "").trim();
+
+    var same = state.records.filter(function(x){ return x.date === date && x.id !== editId; });
+    if(same.length){
+      var total = same.reduce(function(a, x){ return a + toNum(x.amount); }, amount);
+      if(total > 1 || same.some(function(x){ return x.label === selLabel; })){
+        $("fmsg").textContent = "이 날짜에는 이미 " + same.map(function(x){ return x.label; }).join(", ") + " 기록이 있어요.";
+        return;
+      }
+    }
 
     if(editId){
       var it = state.records.filter(function(x){ return x.id === editId; })[0];
@@ -486,10 +552,23 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
       openMenuSheet();
       return;
     }
+    var mv = e.target.closest("[data-m]");
+    if(mv){
+      var nd = new Date(currentYear, calM + Number(mv.getAttribute("data-m")), 1);
+      currentYear = nd.getFullYear(); calM = nd.getMonth();
+      initYearSelect(); render(); return;
+    }
+    var day = e.target.closest("[data-d]");
+    if(day){
+      var iso = day.getAttribute("data-d");
+      var found = state.records.filter(function(x){ return x.date === iso; })[0];
+      openSheet(found ? found.id : null, iso); return;
+    }
     var m = e.target.closest("[data-e]");
     if(m){ openSheet(m.getAttribute("data-e")); return; }
     if(e.target && e.target.id === "btnSetTotal"){
-      var val = toNum($("totalInput").value);
+      var val = parseFloat($("totalInput").value);
+      if(!Number.isFinite(val) || val < 0){ alert("총 연차 일수를 0 이상의 숫자로 입력해 주세요."); return; }
       state.totals[currentYear] = val;
       save(true);
       render();
@@ -504,6 +583,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 
   $("n1").onclick = function(){ tab = 1; render(); };
   $("n2").onclick = function(){ tab = 2; render(); };
+  $("n3").onclick = function(){ tab = 3; render(); };
 
   function setMsg(t){ $("msg").textContent = t; }
   function disarm(){ armR = false; armX = false; $("rsb").textContent = "복원 실행"; $("rtb").textContent = "전체 데이터 초기화"; }
@@ -614,8 +694,15 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
     var dark = document.documentElement.getAttribute("data-theme")
       ? document.documentElement.getAttribute("data-theme") === "dark"
       : matchMedia("(prefers-color-scheme: dark)").matches;
-    document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+    applyTheme(dark ? "light" : "dark");
+    try{ localStorage.setItem(THEME_KEY, dark ? "light" : "dark"); }catch(e){}
   };
+
+  function applyTheme(t){
+    document.documentElement.setAttribute("data-theme", t);
+    document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#12141A" : "#FFFFFF";
+  }
+  try{ var saved = localStorage.getItem(THEME_KEY); if(saved) applyTheme(saved); }catch(e){}
 
   if("serviceWorker" in navigator){
     navigator.serviceWorker.register("sw.js").catch(function(){});
